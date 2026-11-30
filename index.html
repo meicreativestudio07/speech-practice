@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成果発表会 セリフ練習</title>
+<style>
+:root{
+  --bg:#fbf6ee; --card:#fffdf9; --ink:#2b2420; --sub:#8a7d70; --line:#eadfce;
+  --mei:#d4513d; --mei-bg:#fde9e4; --tak:#2f6f8f; --tak-bg:#e3f0f6;
+  --ok:#2e8b57; --ng:#c0392b; --accent:#d4513d;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1d1916; --card:#27221e; --ink:#f3ebe1; --sub:#a89a8b; --line:#3a332d;
+    --mei:#ff8a76; --mei-bg:#4a2a24; --tak:#7cc1de; --tak-bg:#1f3541; --ok:#5fcf93; --ng:#ff7b6b; --accent:#ff8a76; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:8px 0 12px}
+h1{font-size:1.25rem;margin:0}
+.countdown{font-size:.85rem;color:var(--sub)}
+.countdown b{font-size:1.4rem;color:var(--accent)}
+.scene{font-size:.85rem;color:var(--sub);margin:0 0 12px}
+nav{display:flex;gap:6px;margin-bottom:14px}
+nav button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:10px;font-size:.95rem;cursor:pointer}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:.85rem;color:var(--sub);margin-bottom:12px}
+.bar label{display:flex;align-items:center;gap:6px}
+select,input[type=range]{font:inherit}
+select{padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.btn{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:.9rem;cursor:pointer}
+button.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.btn.ng{background:var(--ng);color:#fff;border-color:var(--ng)}
+button.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* script */
+.turn{border-radius:12px;padding:10px 14px;margin-bottom:10px;border:1px solid transparent;cursor:pointer}
+.turn.mei{background:var(--mei-bg);border-color:var(--mei)}
+.turn.tak{background:var(--tak-bg)}
+.who{font-weight:800;font-size:.8rem;letter-spacing:.04em}
+.mei .who{color:var(--mei)}.tak .who{color:var(--tak)}
+.en{font-size:1.08rem;white-space:pre-line}
+.jp{font-size:.8rem;color:var(--sub);white-space:pre-line;margin-top:2px}
+.hide-jp .jp{display:none}
+.turn.playing{outline:3px solid var(--accent)}
+.fix{background:#ffe27a;color:#3a2e00;border-radius:4px;padding:0 3px;font-weight:700}
+.legend{font-size:.8rem;color:var(--sub);margin-bottom:10px}
+
+/* practice */
+.prog{font-size:.85rem;color:var(--sub);margin-bottom:8px}
+.cue{background:var(--tak-bg);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.cue .en{font-size:1rem}
+.mine{background:var(--mei-bg);border:1px solid var(--mei);border-radius:12px;padding:14px;min-height:96px}
+.mine .en{font-size:1.2rem;line-height:1.9;letter-spacing:.02em}
+.blank{color:var(--sub);letter-spacing:.05em}
+.hidden-msg{color:var(--sub);font-size:.95rem}
+.act{margin-top:10px;font-size:.88rem;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.act b{color:var(--accent)}
+textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);
+  font:inherit;font-size:.85rem;padding:6px 8px;resize:vertical}
+.heard{margin-top:10px;font-size:.95rem}
+.w-ok{color:var(--ok);font-weight:700}.w-ng{color:var(--ng);font-weight:700;text-decoration:underline wavy}
+.score{font-size:1.1rem;font-weight:800}
+.mic-on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(212,81,61,.25)}}
+.summary table{width:100%;border-collapse:collapse;font-size:.88rem}
+.summary td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.note{font-size:.78rem;color:var(--sub);margin-top:14px}
+
+/* shinkansen */
+.shk-line{padding:8px 12px;border-radius:10px;margin-bottom:6px;font-size:1.05rem;line-height:1.9;cursor:pointer;color:var(--ink)}
+.shk-line.past{color:var(--sub)}
+.shk-line.now{background:var(--mei-bg);outline:2px solid var(--mei)}
+.shk-line .rd{color:#d4202a;font-weight:inherit}
+.shk-line.now .rest{color:var(--ink)}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;padding:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--tak);color:#fff;border-color:var(--tak);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎭 成果発表会 セリフ練習</h1>
+    <div class="countdown">12月15日まで あと <b id="days">–</b> 日</div>
+  </header>
+  <p class="scene">Mother and Daughter ― あなたは <b>Mei</b>(娘)。場面:ディズニーランドからの帰り道。</p>
+
+  <nav>
+    <button data-tab="script" class="on">📖 台本</button>
+    <button data-tab="practice">🧠 暗記練習</button>
+    <button data-tab="shk">🚄 新幹線</button>
+    <button data-tab="notes">💡 コツ</button>
+  </nav>
+
+  <!-- 台本 -->
+  <section id="script" class="panel on">
+    <div class="bar">
+      <label>速さ <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="1"><span id="rateV">1</span></label>
+      <label><input type="checkbox" id="showJp" checked> 日本語訳</label>
+      <label>通し再生
+        <select id="readMode">
+          <option value="all">全部読む</option>
+          <option value="tak">Takakoだけ読む(Meiは間をあける)</option>
+        </select>
+      </label>
+      <label>Meiの間の長さ(ゆっくり度) <input type="range" id="meiSlow" min="0.3" max="1" step="0.05" value="0.6"><span id="meiSlowV">0.60</span></label>
+    </div>
+    <div class="legend"><span class="fix">黄色</span> = 先生の手書き修正を反映した所。行をタップすると読み上げます。</div>
+    <div id="scriptList"></div>
+    <div class="row">
+      <button class="btn primary" id="playAll">▶ 全部通して聞く</button>
+      <button class="btn" id="stopAll">■ 止める</button>
+      <button class="btn" id="scriptLoop">🔁 ループ: オフ</button>
+    </div>
+  </section>
+
+  <!-- 練習 -->
+  <section id="practice" class="panel">
+    <div class="card">
+      <div class="bar" style="margin-bottom:0">
+        <label>難しさ
+          <select id="level">
+            <option value="1">1 全部見える</option>
+            <option value="2" selected>2 一部が穴</option>
+            <option value="3">3 頭文字だけ</option>
+            <option value="4">4 完全に隠す</option>
+          </select>
+        </label>
+        <label>順番
+          <select id="order">
+            <option value="seq">台本どおり</option>
+            <option value="rand">ランダム</option>
+            <option value="weak">苦手優先</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="autoCue" checked> 相手のセリフを自動で再生</label>
+        <label><input type="checkbox" id="useMic"> マイクで判定</label>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="rehearsal">🎬 本番リハ(難しさ4・台本どおり)</button>
+        <button class="btn" id="restart">最初から</button>
+      </div>
+    </div>
+
+    <div id="practiceBody"></div>
+    <p class="note" id="micNote"></p>
+  </section>
+
+  <!-- 新幹線 -->
+  <section id="shk" class="panel">
+    <div class="seg" id="shkDoc">
+      <button data-v="d1" class="on">① 発車後</button>
+      <button data-v="d2">② 名古屋 到着前</button>
+    </div>
+    <div class="seg" id="shkLang">
+      <button data-v="ja" class="on">日本語</button>
+      <button data-v="en">English</button>
+    </div>
+    <div class="bar">
+      <label>速さ <input type="range" id="shkRate" min="0.6" max="1.2" step="0.05" value="1"><span id="shkRateV">1.00</span></label>
+    </div>
+    <div class="legend">お手本を聞きながら、<span style="color:#d4202a;font-weight:800">赤い文字</span>を目で追って一緒に読みます。行をタップすると、そこから再生。（赤い文字の進みは目安です）</div>
+    <div id="shkList"></div>
+    <div class="row">
+      <button class="btn primary" id="shkPlay">▶ 再生</button>
+      <button class="btn" id="shkPause">■ 止める</button>
+      <button class="btn" id="shkLoop">🔁 ループ: オフ</button>
+    </div>
+    <audio id="shkAudio" preload="auto"></audio>
+  </section>
+
+  <!-- コツ -->
+  <section id="notes" class="panel">
+    <div class="card">
+      <h3 style="margin-top:0">暗記のすすめ方(おすすめ)</h3>
+      <ol>
+        <li>まず「台本」で全部通して聞く(2〜3回)。</li>
+        <li>「暗記練習」を<b>難しさ2</b>から。穴が埋まるようになったら3→4へ。</li>
+        <li>難しさ4で「言えた/あやしい」を自己採点。<b>あやしい</b>は「苦手優先」で集中的に。</li>
+        <li>最後は「本番リハ」。声に出し、<b>身振りもつけて</b>やる。座ったままだと本番で動けません。</li>
+      </ol>
+      <p>覚えるコツ:文字ではなく<b>「相手のセリフ → 自分の最初の一言」</b>のつながりで覚える。キューになる相手の最後の言葉を意識しましょう。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">本番直前のチェック</h3>
+      <ul>
+        <li>相手(Takako さん)のセリフも大体覚えておくと、キューを聞き逃しません。</li>
+        <li>セリフを忘れたら、止まらず次の自分の見せ場へ。「Sure.」「Yes, I have.」など短い返事で時間を稼げます。</li>
+        <li>付箋に最初の1語だけ書いたカンニングメモ: I've / That's / Yes / Sure / You've / Yes / Thank / Sounds</li>
+      </ul>
+    </div>
+    <p class="note">セリフの読み上げは録音済みの自然な音声(Takako=Jenny、Mei=Emma)を使っています。Chrome / Safari で開くのがおすすめ。マイク判定は Chrome が一番安定します。進み具合はこのブラウザに保存されます。</p>
+  </section>
+</div>
+
+<script>
+/* ============ 台本データ(ここを直せば内容が変わります) ============
+   fixed: [[元の語, 先生の修正後]] のように表示用に黄色で強調したい語は <<…>> で囲む */
+const TURNS = [
+ {who:"tak", en:"We had fun, didn't we? How many times have you been to Disneyland?",
+  jp:"楽しかったね。ディズニーランドは何回行ったことある?"},
+ {who:"mei", en:"I've actually been there about 10 times.",
+  jp:"実はね、10回くらい行ったことあるの。",
+  act:"ちょっと得意げに、でも照れ笑い。<b>actually</b> を少し強く。"},
+ {who:"tak", en:"Wow, so many times! It's always fun, no matter how many times you go.",
+  jp:"わぁ、そんなに!何回行っても、いつも楽しいよね。"},
+ {who:"mei", en:"That's right.\nEven though I'm not a morning person, I can wake up <<easily>> for Disneyland!",
+  jp:"そのとおり。朝は苦手なのに、ディズニーのためなら簡単に早起きできるの!",
+  act:"<b>Even though ...</b> は眠そうな顔で、<b>for Disneyland!</b> で一気に目を輝かせて元気に。"},
+ {who:"tak", en:"But it was pretty hot, wasn't it?",
+  jp:"でも、けっこう暑かったよね?"},
+ {who:"mei", en:"Yes. Today's weather was killing us.\nIf this weather lasts, I'm <<concerned about>> global warming <<getting>> worse and worse.",
+  jp:"うん。今日の天気は殺人的だった。この天気が続くなら、地球温暖化がどんどんひどくなるのが心配。",
+  act:"前半は汗を拭くしぐさでうんざり顔。<b>If this weather lasts</b> からは真顔で心配そうに声を落とす。",
+  flag:"先生の修正は「worried that」→「concerned about」。後ろを getting に直したのは私の推測です(下の注意を参照)。"},
+ {who:"tak", en:"That's right. So we should all do something to protect the environment.\nBy the way, are you doing anything to help the environment?",
+  jp:"そうだね。だからみんな環境を守るために何かすべきだよね。ところで、あなたは環境のために何かしてる?"},
+ {who:"mei", en:"Sure.\nFor example, when I go shopping, I bring plastic bottles and milk cartons to the recycling boxes.\nIf no one changes their mindset, nothing will change.\nSo, I think every small thing is so important.\nDon't you think so?",
+  jp:"もちろん。たとえば買い物のとき、ペットボトルや牛乳パックをリサイクルボックスに持っていくよ。みんなの意識が変わらなければ、何も変わらない。だから、小さなことが全部大事だと思う。そう思わない?",
+  act:"胸を張って <b>Sure.</b> 。<b>For example</b> でペットボトルを持つ身振り。<b>nothing will change</b> で首を横に振る。<b>Don't you think so?</b> は相手に身を乗り出して。"},
+ {who:"tak", en:"I totally agree with you.\nThis is one thing I always do. I bring my own bag when I go shopping.\nLook! I finally got it.",
+  jp:"まったく同感。これは私がいつもやってること。買い物にはマイバッグを持っていくの。見て!やっと手に入れた。"},
+ {who:"mei", en:"You've always wanted this limited edition bag, haven't you?",
+  jp:"この限定版のバッグ、ずっとほしがってたよね?",
+  act:"バッグを指さして、自分のことのようにうれしそうに。<b>always</b> を強く。"},
+ {who:"tak", en:"Yes, I have.\nI'll use it as my own bag.",
+  jp:"うん、そうなの。マイバッグとして使うね。"},
+ {who:"mei", en:"Sounds <<great>>!",
+  jp:"いいね!",
+  act:"元気に親指を立てて。(先生のメモは great / wonderful。好きなほうでOK)"},
+ {who:"tak", en:"So you know, you have work tomorrow, don't you?",
+  jp:"ところで、明日は仕事だよね?"},
+ {who:"mei", en:"Yes, I have.\nTo be honest, I really don't feel like going to work tomorrow.",
+  jp:"うん、あるの。正直、明日は仕事に行く気が全然しない。",
+  act:"<b>Yes, I have.</b> は苦笑い。<b>To be honest</b> でため息まじりに本音、肩を落とす。"},
+ {who:"tak", en:"I hear you.\nYou are tired and sleepy, aren't you?\nLet's take a little nap!",
+  jp:"わかるよ。疲れて眠いんでしょ?ちょっと仮眠しよう!"},
+ {who:"mei", en:"Thank you. I sure will.",
+  jp:"ありがとう。そうするね。",
+  act:"眠気で声を落として、あくびしながら。最後は目を閉じて終わる。"}
+];
+TURNS.forEach((t,i)=>{t.id=i; t.plain=t.en.replace(/<<|>>/g,"");});
+const MEI = TURNS.filter(t=>t.who==="mei");
+
+/* ============ ユーティリティ ============ */
+const $=s=>document.querySelector(s);
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function renderFix(en){return esc(en).replace(/&lt;&lt;(.*?)&gt;&gt;/g,'<span class="fix">$1</span>');}
+
+/* 発表会までの日数 */
+(function(){
+  const now=new Date(), y=now.getFullYear();
+  let d=new Date(y,11,15); const today=new Date(y,now.getMonth(),now.getDate());
+  const n=Math.round((d-today)/864e5);
+  $("#days").textContent = n>=0 ? n : "–";
+})();
+
+/* タブ */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.tab));
+  if(b.dataset.tab!=="script") stopSpeak();
+  if(b.dataset.tab!=="shk"&&typeof shkA!=="undefined") shkA.pause();
+});
+
+/* ============ 読み上げ ============ */
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function pickVoice(who){
+  const female=/samantha|karen|moira|tessa|victoria|serena|google us english|female|zira|allison|ava|susan/i;
+  const male=/daniel|alex|fred|tom|oliver|aaron|male|david|mark/i;
+  const us=voices.filter(v=>/en[-_]US/i.test(v.lang));
+  const pool=us.length?us:voices;
+  if(who==="tak") return pool.find(v=>female.test(v.name))||pool[0]||null;
+  return pool.find(v=>male.test(v.name))||pool[pool.length-1]||null;
+}
+let rate=store.get("rate2",1);
+$("#rate").value=rate;$("#rateV").textContent=rate;
+$("#rate").oninput=e=>{rate=+e.target.value;$("#rateV").textContent=rate;store.set("rate2",rate);};
+let speakToken=0;
+const turnAudio=new Audio();turnAudio.preservesPitch=true;
+function speak(text,who,onend){
+  const tk=++speakToken;
+  const idx=TURNS.findIndex(t=>t.plain===text);
+  if(idx>=0){
+    try{speechSynthesis.cancel();}catch(e){}
+    turnAudio.pause();
+    turnAudio.src="audio/turn_"+String(idx).padStart(2,"0")+".mp3";
+    turnAudio.playbackRate=rate;
+    const done=()=>{if(tk===speakToken)onend&&onend();};
+    turnAudio.onended=done;turnAudio.onerror=done;
+    const pr=turnAudio.play();if(pr&&pr.catch)pr.catch(done);
+    return;
+  }
+  if(!("speechSynthesis" in window)){onend&&onend();return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/\n/g," "));
+  u.lang="en-US";u.rate=rate;
+  const v=pickVoice(who);if(v)u.voice=v;
+  u.onend=()=>{if(tk===speakToken)onend&&onend();};
+  u.onerror=()=>{if(tk===speakToken)onend&&onend();};
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){speakToken++;if(typeof playAllRun!=="undefined")playAllRun++;turnAudio.pause();if("speechSynthesis" in window)speechSynthesis.cancel();
+  document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
+  if(rec){try{rec.abort()}catch(e){}}}
+
+/* ============ 台本タブ ============ */
+function renderScript(){
+  $("#scriptList").innerHTML=TURNS.map(t=>`
+    <div class="turn ${t.who}" data-id="${t.id}">
+      <div class="who">${t.who==="mei"?"Mei(あなた)":"Takako"}</div>
+      <div class="en">${renderFix(t.en)}</div>
+      <div class="jp">${esc(t.jp)}</div>
+    </div>`).join("");
+  document.querySelectorAll("#scriptList .turn").forEach(el=>el.onclick=()=>{
+    const t=TURNS[+el.dataset.id];playTurn(t);
+  });
+}
+function playTurn(t,next){
+  document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
+  const el=document.querySelector(`#scriptList .turn[data-id="${t.id}"]`);
+  if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"});}
+  speak(t.plain,t.who,()=>{el&&el.classList.remove("playing");next&&next();});
+}
+let scriptLoop=false,playAllRun=0;
+const DUR=[5.88,2.69,6.91,6.58,3.05,8.14,9.86,15.89,12.26,4.22,4.85,1.87,3.84,5.09,7.27,2.26];
+let meiSlow=store.get("meiSlow",0.6);
+$("#meiSlow").value=meiSlow;$("#meiSlowV").textContent=(+meiSlow).toFixed(2);
+$("#meiSlow").oninput=e=>{meiSlow=+e.target.value;$("#meiSlowV").textContent=meiSlow.toFixed(2);store.set("meiSlow",meiSlow);};
+$("#readMode").value=store.get("readMode","all");
+$("#readMode").onchange=e=>store.set("readMode",e.target.value);
+/* 自分の番: 音は出さず、ゆっくり読める長さだけ待つ */
+function waitMine(t,next){
+  document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
+  const el=document.querySelector(`#scriptList .turn[data-id="${t.id}"]`);
+  if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"});}
+  const ms=Math.round((DUR[t.id]/meiSlow+1.0)*1000);
+  setTimeout(()=>{el&&el.classList.remove("playing");next&&next();},ms);
+}
+$("#playAll").onclick=()=>{
+  stopSpeak();
+  const run=++playAllRun;
+  const takOnly=$("#readMode").value==="tak";
+  let i=0;const step=()=>{
+    if(run!==playAllRun)return;
+    if(i>=TURNS.length){ if(scriptLoop){i=0;setTimeout(step,1200);} return; }
+    const t=TURNS[i++];
+    const go=()=>setTimeout(step,350);
+    if(takOnly&&t.who==="mei") waitMine(t,()=>{if(run===playAllRun)go();});
+    else playTurn(t,go);};
+  step();
+};
+$("#stopAll").onclick=()=>{playAllRun++;stopSpeak();};
+$("#scriptLoop").onclick=()=>{
+  scriptLoop=!scriptLoop;
+  const b=$("#scriptLoop");
+  b.textContent=scriptLoop?"🔁 ループ: オン":"🔁 ループ: オフ";
+  b.classList.toggle("primary",scriptLoop);
+};
+$("#showJp").onchange=e=>$("#scriptList").classList.toggle("hide-jp",!e.target.checked);
+renderScript();
+
+/* ============ 暗記練習 ============ */
+let queue=[],qi=0,revealed=false,results=[],rehearsalMode=false,rec=null,heardHTML="";
+const prog=store.get("progress",{}); // {turnId:{ok:n,ng:n}}
+const notesStore=store.get("memo",{});
+
+function buildQueue(){
+  const order=$("#order").value;
+  let q=MEI.slice();
+  if(order==="rand") q.sort(()=>Math.random()-.5);
+  if(order==="weak"){
+    const score=t=>{const p=prog[t.id]||{ok:0,ng:0};return p.ng-p.ok;};
+    q.sort((a,b)=>score(b)-score(a)||a.id-b.id);
+  }
+  queue=q;qi=0;results=[];revealed=false;heardHTML="";
+}
+function tokens(text){return text.split(/([A-Za-z0-9][A-Za-z0-9'’]*)/);}
+function hinted(text,level){
+  if(level===1) return renderFix(text);
+  if(level===4) return `<span class="hidden-msg">(ここに自分のセリフ ― 声に出して言ってみよう)</span>`;
+  let wi=0;
+  return tokens(text).map((p,i)=>{
+    if(i%2===0) return esc(p);
+    const w=p, idx=wi++;
+    const blank=level===2 ? (idx%2===1 && w.length>2) : (level===3 && true);
+    if(!blank) return esc(w);
+    const rest=Math.max(0,w.replace(/'/g,"").length-1);
+    return `<span class="blank">${esc(w[0])}${"_".repeat(rest)}</span>`;
+  }).join("");
+}
+function cueFor(t){return TURNS[t.id-1];}
+function renderPractice(){
+  const body=$("#practiceBody");
+  if(qi>=queue.length){renderSummary();return;}
+  const t=queue[qi], cue=cueFor(t), level=+$("#level").value;
+  const showLevel=revealed?1:level;
+  body.innerHTML=`
+    <div class="prog">${qi+1} / ${queue.length} ${rehearsalMode?"(本番リハ)":""}</div>
+    <div class="cue"><div class="who" style="color:var(--tak)">Takako</div>
+      <div class="en">${esc(cue.plain)}</div>
+      <div class="row"><button class="btn" id="replayCue">🔊 もう一度聞く</button></div></div>
+    <div class="mine"><div class="who" style="color:var(--mei)">Mei(あなた)</div>
+      <div class="en">${hinted(t.en,showLevel)}</div>
+      ${revealed?`<div class="jp">${esc(t.jp)}</div>`:""}</div>
+    <div class="heard" id="heard">${heardHTML}</div>
+    <div class="row">
+      ${useMic()?`<button class="btn primary" id="micBtn">🎤 話す</button>`:""}
+      <button class="btn" id="speakMine">🔊 お手本を聞く</button>
+      <button class="btn" id="reveal">${revealed?"隠す":"👀 答えを見る"}</button>
+    </div>
+    ${t.act?`<div class="act"><b>演技:</b> ${t.act}</div>`:""}
+    ${t.flag?`<div class="act">⚠️ ${esc(t.flag)}</div>`:""}
+    <div class="act">📝 自分用メモ
+      <textarea id="memo" rows="2" placeholder="例:ここで笑う / 手を上げる / 声を大きく">${esc(notesStore[t.id]||"")}</textarea></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ok" id="gotIt">✅ 言えた</button>
+      <button class="btn ng" id="shaky">🤔 あやしい</button>
+      <button class="btn" id="skip">スキップ →</button>
+    </div>`;
+  $("#replayCue").onclick=()=>speak(cue.plain,"tak");
+  $("#speakMine").onclick=()=>speak(t.plain,"mei");
+  $("#reveal").onclick=()=>{revealed=!revealed;renderPractice();};
+  $("#memo").oninput=e=>{notesStore[t.id]=e.target.value;store.set("memo",notesStore);};
+  $("#gotIt").onclick=()=>mark(t,true);
+  $("#shaky").onclick=()=>mark(t,false);
+  $("#skip").onclick=()=>next();
+  if(useMic()) $("#micBtn").onclick=()=>listen(t);
+}
+function mark(t,ok){
+  const p=prog[t.id]||(prog[t.id]={ok:0,ng:0});ok?p.ok++:p.ng++;store.set("progress",prog);
+  results.push({t,ok});next();
+}
+function next(){
+  qi++;revealed=false;heardHTML="";stopSpeak();renderPractice();
+  if(qi<queue.length) autoCue();
+}
+function autoCue(){
+  const t=queue[qi];
+  if($("#autoCue").checked||rehearsalMode){
+    speak(cueFor(t).plain,"tak",()=>{ if(useMic()&&rehearsalMode) listen(t); });
+  }
+}
+function renderSummary(){
+  const ok=results.filter(r=>r.ok).length;
+  $("#practiceBody").innerHTML=`<div class="card summary">
+    <h3 style="margin-top:0">おつかれさま! ${ok} / ${results.length} 言えた</h3>
+    <table>${MEI.map(t=>{const p=prog[t.id]||{ok:0,ng:0};
+      return `<tr><td>${esc(t.plain.split("\n")[0].slice(0,38))}…</td><td>✅ ${p.ok}</td><td>🤔 ${p.ng}</td></tr>`}).join("")}</table>
+    <div class="row"><button class="btn primary" id="again">もう一回</button>
+    <button class="btn" id="resetProg">記録をリセット</button></div></div>`;
+  $("#again").onclick=start;
+  $("#resetProg").onclick=()=>{for(const k in prog)delete prog[k];store.set("progress",prog);renderSummary();};
+}
+function start(){stopSpeak();buildQueue();renderPractice();if(queue.length)autoCue();}
+
+/* ============ マイク判定 ============ */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function useMic(){return $("#useMic").checked&&!!SR;}
+function norm(s){return s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);}
+function compare(expected,heard){
+  const e=norm(expected),h=norm(heard);
+  const dp=Array.from({length:e.length+1},()=>Array(h.length+1).fill(0));
+  for(let i=1;i<=e.length;i++)for(let j=1;j<=h.length;j++)
+    dp[i][j]=e[i-1]===h[j-1]?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
+  const hit=new Set();let i=e.length,j=h.length;
+  while(i>0&&j>0){ if(e[i-1]===h[j-1]){hit.add(i-1);i--;j--;} else if(dp[i-1][j]>=dp[i][j-1])i--; else j--; }
+  return {html:e.map((w,k)=>`<span class="${hit.has(k)?"w-ok":"w-ng"}">${esc(w)}</span>`).join(" "),
+          pct:Math.round(100*hit.size/Math.max(1,e.length))};
+}
+function listen(t){
+  if(!SR) return;
+  try{rec&&rec.abort();}catch(e){}
+  rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.continuous=false;
+  const btn=$("#micBtn");btn&&btn.classList.add("mic-on");
+  $("#heard").innerHTML="🎤 聞いています…セリフを言ってください";
+  rec.onresult=e=>{
+    const heard=e.results[0][0].transcript;
+    const c=compare(t.plain,heard);
+    heardHTML=`<div class="score">${c.pct}% 一致</div><div>${c.html}</div>
+      <div class="jp">聞こえた英語: ${esc(heard)}</div>`;
+    $("#heard").innerHTML=heardHTML;
+    revealed=true;
+    const mine=document.querySelector(".mine .en");
+    if(mine)mine.innerHTML=renderFix(t.en);
+  };
+  rec.onerror=e=>{$("#heard").innerHTML=`マイクを使えませんでした(${esc(e.error)})。ブラウザのマイク許可を確認してね。`;};
+  rec.onend=()=>{btn&&btn.classList.remove("mic-on");};
+  try{rec.start();}catch(e){}
+}
+$("#micNote").textContent = SR ? "マイク判定:「話す」を押してセリフを言うと、英語の聞き取り結果と一致率が出ます(目安です。完璧でなくてもOK)。"
+  : "このブラウザはマイク判定に対応していません(Chrome を使うと使えます)。「言えた/あやしい」の自己採点で練習できます。";
+
+
+/* ============ 新幹線 ============ */
+const SHK={"d1_ja": {"file": "audio/shinkansen_d1_ja.mp3", "sents": ["今日も新幹線をご利用くださいまして、ありがとうございます。", "この電車は、のぞみ号、東京ゆきです。", "途中の停車駅は、名古屋、新横浜、品川です。", "続いて、車内のご案内をいたします。", "自由席は、1号車、2号車です。", "この電車は、全席禁煙となっております。", "車内でお煙草はお吸いいただけません。", "車掌室は、8号車です。", "一部の指定席車両、最後部の特大荷物スペースと、洗面台横の特大荷物コーナーは、専用のお座席をご予約されたお客様のみ、ご利用いただけます。", "ご予約されていないお客様は、ご利用いただけません。", "お座席の上の荷棚をご利用ください。", "ご利用の際は、落下防止のため、荷棚からはみ出さないようにお載せください。", "駅および車内への危険物の持ち込みは、禁止されております。", "不審なものや行為にお気づきの場合は、乗務員または駅係員までお知らせください。", "また、車内で緊急事態が発生した場合は、直接乗務員にお知らせいただくか、客室の通話装置、または非常停止ボタンでお知らせください。", "携帯電話はマナーモードに切り替えるなど、周りのお客様のご迷惑とならないように、ご協力をお願いいたします。"], "times": [[0, 6.28], [6.98, 11.3], [12.0, 17.77], [18.47, 22.27], [22.97, 26.64], [27.34, 31.77], [32.47, 36.24], [36.94, 39.8], [40.5, 56.87], [57.57, 62.72], [63.42, 67.03], [67.73, 75.24], [75.94, 82.14], [82.84, 91.49], [92.19, 108.11], [108.81, 120.43]]}, "d1_en": {"file": "audio/shinkansen_d1_en.mp3", "sents": ["Welcome to the Shinkansen.", "This is the NOZOMI Super Express, bound for Tokyo.", "We will be stopping at Nagoya, Shin-Yokohama, and Shinagawa stations, before arriving at Tokyo terminal.", "Cars 1 and 2, are for the passengers without seat reservations.", "This train is completely non-smoking.", "Please refrain from smoking, anywhere on the train.", "The conductor's room, is in car No.8.", "The oversized baggage area, at the rear of some reserved-seat cars, and the oversized baggage corner, next to the washbasins, are only available to passengers who have reserved a specific seat.", "Passengers who have not made a reservation, will not be able to use it.", "Please use the overhead rack.", "Please be careful when you put your baggage on the overhead rack, as it may fall.", "Hazardous items are prohibited, on stations and trains.", "If you notice any suspicious item or behavior, please notify staff immediately.", "In case of emergency, please notify train crew, by the emergency phone, or the SOS button.", "While in the car, we ask that you switch your mobile phones to silent mode.", "Thank you."], "times": [[0, 1.74], [2.44, 6.11], [6.81, 13.99], [14.69, 18.89], [19.59, 21.91], [22.61, 25.84], [26.54, 29.26], [29.96, 42.39], [43.09, 47.42], [48.12, 49.86], [50.56, 55.34], [56.04, 59.74], [60.44, 65.69], [66.39, 73.28], [73.98, 78.34], [79.04, 79.75]]}, "d2_ja": {"file": "audio/shinkansen_d2_ja.mp3", "sents": ["まもなく、名古屋です。", "東海道線、中央線、関西線と、名鉄線、近鉄線、あおなみ線、地下鉄線は、お乗り換えです。", "今日も新幹線をご利用くださいまして、ありがとうございました。", "名古屋を出ますと、次は、新横浜に停まります。"], "times": [[0, 2.03], [2.73, 14.6], [15.3, 21.68], [22.38, 27.66]]}, "d2_en": {"file": "audio/shinkansen_d2_en.mp3", "sents": ["We will soon make a brief stop at Nagoya.", "Passengers going to the Tokaido, Chuo, Kansai, Meitetsu, Kintetsu, Aonami, and subway lines, please change trains here at Nagoya.", "We will depart shortly after arriving at Nagoya, so please be ready to get off before the train stops.", "Thank you."], "times": [[0, 2.39], [3.09, 13.39], [14.09, 20.59], [21.29, 22.0]]}};
+let shkDoc="d1",shkLang="ja",shkNow=-1;
+const shkA=$("#shkAudio");
+function shkKey(){return shkDoc+"_"+shkLang;}
+function shkRender(){
+  const d=SHK[shkKey()];shkA.src=d.file;shkA.playbackRate=+$("#shkRate").value;shkNow=-1;
+  $("#shkList").innerHTML=d.sents.map((s,i)=>`<div class="shk-line" data-i="${i}"><span class="rd"></span><span class="rest">${esc(s)}</span></div>`).join("");
+  document.querySelectorAll("#shkList .shk-line").forEach(el=>el.onclick=()=>{
+    shkA.currentTime=d.times[+el.dataset.i][0];shkA.play();});
+}
+function shkTick(){
+  const d=SHK[shkKey()],t=shkA.currentTime;
+  let idx=-1;
+  for(let i=0;i<d.times.length;i++){ if(t>=d.times[i][0]-0.05) idx=i; }
+  const lines=document.querySelectorAll("#shkList .shk-line");
+  lines.forEach((el,i)=>{
+    const s=d.sents[i];
+    el.classList.toggle("past",i<idx);
+    el.classList.toggle("now",i===idx&&!shkA.ended);
+    const rd=el.querySelector(".rd"),rest=el.querySelector(".rest");
+    let n=0;
+    if(i<idx) n=s.length;
+    else if(i===idx){const [a,b]=d.times[i];n=Math.round(s.length*Math.min(1,Math.max(0,(t-a)/(b-a))));}
+    rd.textContent=i<idx?"":s.slice(0,n);
+    rest.textContent=i<idx?s:s.slice(n);
+    if(i<idx){rd.textContent="";}
+  });
+  if(idx!==shkNow){shkNow=idx;const el=lines[idx];if(el&&!shkA.paused)el.scrollIntoView({block:"center",behavior:"smooth"});}
+}
+shkA.ontimeupdate=shkTick;shkA.onseeked=shkTick;
+shkA.onended=()=>{document.querySelectorAll("#shkList .shk-line").forEach(e=>e.classList.remove("now"));};
+setInterval(()=>{if(!shkA.paused)shkTick();},80);
+$("#shkPlay").onclick=()=>{if(shkA.ended)shkA.currentTime=0;shkA.play();};
+$("#shkPause").onclick=()=>shkA.pause();
+$("#shkLoop").onclick=()=>{
+  shkA.loop=!shkA.loop;
+  const b=$("#shkLoop");
+  b.textContent=shkA.loop?"🔁 ループ: オン":"🔁 ループ: オフ";
+  b.classList.toggle("primary",shkA.loop);
+};
+$("#shkRate").oninput=e=>{shkA.playbackRate=+e.target.value;$("#shkRateV").textContent=(+e.target.value).toFixed(2);};
+document.querySelectorAll("#shkDoc button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#shkDoc button").forEach(x=>x.classList.toggle("on",x===b));shkDoc=b.dataset.v;shkA.pause();shkRender();});
+document.querySelectorAll("#shkLang button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#shkLang button").forEach(x=>x.classList.toggle("on",x===b));shkLang=b.dataset.v;shkA.pause();shkRender();});
+shkRender();
+
+/* ============ 操作 ============ */
+["level","order"].forEach(id=>$("#"+id).onchange=()=>{rehearsalMode=false;start();});
+$("#useMic").onchange=()=>renderPractice();
+$("#restart").onclick=()=>{rehearsalMode=false;start();};
+$("#rehearsal").onclick=()=>{
+  rehearsalMode=true;$("#level").value="4";$("#order").value="seq";
+  buildQueue();renderPractice();autoCue();
+};
+buildQueue();renderPractice();
+</script>
+</body>
+</html>
