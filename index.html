@@ -104,23 +104,29 @@ textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8p
   <!-- 台本 -->
   <section id="script" class="panel on">
     <div class="bar">
-      <label>速さ <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="1"><span id="rateV">1</span></label>
+      <label>速さ
+        <select id="rate">
+          <option value="0.75">0.75倍</option>
+          <option value="1">1倍</option>
+          <option value="1.25">1.25倍</option>
+        </select>
+      </label>
       <label><input type="checkbox" id="showJp" checked> 日本語訳</label>
       <label>通し再生
         <select id="readMode">
           <option value="all">全部読む</option>
           <option value="tak">Takakoだけ読む(Meiは間をあける)</option>
+          <option value="mei">Meiだけ読む(Takakoは間をあける)</option>
         </select>
       </label>
-      <label>Meiの間の長さ(ゆっくり度) <input type="range" id="meiSlow" min="0.3" max="1" step="0.05" value="0.6"><span id="meiSlowV">0.60</span></label>
     </div>
-    <div class="legend"><span class="fix">黄色</span> = 先生の手書き修正を反映した所。行をタップすると読み上げます。</div>
-    <div id="scriptList"></div>
-    <div class="row">
+    <div class="row" style="margin:0 0 12px">
       <button class="btn primary" id="playAll">▶ 全部通して聞く</button>
       <button class="btn" id="stopAll">■ 止める</button>
       <button class="btn" id="scriptLoop">🔁 ループ: オフ</button>
     </div>
+    <div class="legend">行をタップすると、その行だけ読み上げます。</div>
+    <div id="scriptList"></div>
   </section>
 
   <!-- 練習 -->
@@ -258,7 +264,7 @@ const store={
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-function renderFix(en){return esc(en).replace(/&lt;&lt;(.*?)&gt;&gt;/g,'<span class="fix">$1</span>');}
+function renderFix(en){return esc(en).replace(/&lt;&lt;(.*?)&gt;&gt;/g,'$1');}
 
 /* 発表会までの日数 */
 (function(){
@@ -288,9 +294,10 @@ function pickVoice(who){
   if(who==="tak") return pool.find(v=>female.test(v.name))||pool[0]||null;
   return pool.find(v=>male.test(v.name))||pool[pool.length-1]||null;
 }
-let rate=store.get("rate2",1);
-$("#rate").value=rate;$("#rateV").textContent=rate;
-$("#rate").oninput=e=>{rate=+e.target.value;$("#rateV").textContent=rate;store.set("rate2",rate);};
+let rate=+store.get("rate2",1);
+if(![0.75,1,1.25].includes(rate))rate=1;
+$("#rate").value=String(rate);
+$("#rate").onchange=e=>{rate=+e.target.value;store.set("rate2",rate);};
 let speakToken=0;
 const turnAudio=new Audio();turnAudio.preservesPitch=true;
 function speak(text,who,onend){
@@ -302,11 +309,23 @@ function speak(text,who,onend){
     turnAudio.src="audio/turn_"+String(idx).padStart(2,"0")+".mp3";
     turnAudio.playbackRate=rate;
     const done=()=>{if(tk===speakToken)onend&&onend();};
-    turnAudio.onended=done;turnAudio.onerror=done;
-    const pr=turnAudio.play();if(pr&&pr.catch)pr.catch(done);
+    /* 音声ファイルが読めない時は、黙って次へ進まず、端末の読み上げ声に切り替える */
+    let failed=false;
+    const fallback=()=>{if(failed||tk!==speakToken)return;failed=true;speakTTS(text,who,tk,onend);};
+    turnAudio.onended=done;turnAudio.onerror=fallback;
+    const pr=turnAudio.play();if(pr&&pr.catch)pr.catch(fallback);
     return;
   }
-  if(!("speechSynthesis" in window)){onend&&onend();return;}
+  speakTTS(text,who,tk,onend);
+}
+function speakTTS(text,who,tk,onend){
+  if(!("speechSynthesis" in window)){
+    /* 読み上げ手段が無い: 全部をすっ飛ばさず、通し再生を止める */
+    playAllRun++;
+    document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
+    alert("音が出せませんでした。ページを開き直すか、別のブラウザで試してください。");
+    return;
+  }
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text.replace(/\n/g," "));
   u.lang="en-US";u.rate=rate;
@@ -339,10 +358,9 @@ function playTurn(t,next){
 }
 let scriptLoop=false,playAllRun=0;
 const DUR=[5.88,2.69,6.91,6.58,3.05,8.14,9.86,15.89,12.26,4.22,4.85,1.87,3.84,5.09,7.27,2.26];
-let meiSlow=store.get("meiSlow",0.6);
-$("#meiSlow").value=meiSlow;$("#meiSlowV").textContent=(+meiSlow).toFixed(2);
-$("#meiSlow").oninput=e=>{meiSlow=+e.target.value;$("#meiSlowV").textContent=meiSlow.toFixed(2);store.set("meiSlow",meiSlow);};
+const meiSlow=1; /* 間の長さ(ゆっくり度)は1倍で固定 */
 $("#readMode").value=store.get("readMode","all");
+if(!$("#readMode").value)$("#readMode").value="all";
 $("#readMode").onchange=e=>store.set("readMode",e.target.value);
 /* 自分の番: 音は出さず、ゆっくり読める長さだけ待つ */
 function waitMine(t,next){
@@ -355,13 +373,14 @@ function waitMine(t,next){
 $("#playAll").onclick=()=>{
   stopSpeak();
   const run=++playAllRun;
-  const takOnly=$("#readMode").value==="tak";
+  const mode=$("#readMode").value;
+  const silent=mode==="tak"?"mei":mode==="mei"?"tak":null; /* 間をあける側 */
   let i=0;const step=()=>{
     if(run!==playAllRun)return;
     if(i>=TURNS.length){ if(scriptLoop){i=0;setTimeout(step,1200);} return; }
     const t=TURNS[i++];
     const go=()=>setTimeout(step,350);
-    if(takOnly&&t.who==="mei") waitMine(t,()=>{if(run===playAllRun)go();});
+    if(silent&&t.who===silent) waitMine(t,()=>{if(run===playAllRun)go();});
     else playTurn(t,go);};
   step();
 };
