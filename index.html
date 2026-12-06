@@ -49,8 +49,12 @@ button.btn:disabled{opacity:.4}
 .mei .who{color:var(--mei)}.tak .who{color:var(--tak)}
 .en{font-size:1.08rem;white-space:pre-line}
 .jp{font-size:.8rem;color:var(--sub);white-space:pre-line;margin-top:2px}
-.hide-jp .jp{display:none}
 .turn.playing{outline:3px solid var(--accent)}
+.setting{border:2px dashed var(--line);background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.setting .who{font-size:.75rem;color:var(--sub);margin-bottom:4px;font-weight:700}
+.setting .en{font-size:1.05rem;font-weight:600;margin-top:2px}
+.setting .jp{font-size:.85rem;color:var(--sub)}
+.hide-jp .jp{display:none}
 .fix{background:#ffe27a;color:#3a2e00;border-radius:4px;padding:0 3px;font-weight:700}
 .legend{font-size:.8rem;color:var(--sub);margin-bottom:10px}
 
@@ -211,6 +215,12 @@ textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8p
 <script>
 /* ============ 台本データ(ここを直せば内容が変わります) ============
    fixed: [[元の語, 先生の修正後]] のように表示用に黄色で強調したい語は <<…>> で囲む */
+/* 会話の前に説明する設定(2行) */
+const SETTING = [
+ {en:"We are mother and daughter.", jp:"私たちは母と娘です。"},
+ {en:"We are on our way home from Disneyland.", jp:"私たちはディズニーランドからの帰り道です。"}
+];
+/* na:true = 英文を直したので、録音ファイルが古い行(新しい録音を作るまで端末の声で読む) */
 const TURNS = [
  {who:"tak", en:"We had fun, didn't we? How many times have you been to Disneyland?",
   jp:"楽しかったね。ディズニーランドは何回行ったことある?"},
@@ -219,17 +229,16 @@ const TURNS = [
   act:"ちょっと得意げに、でも照れ笑い。<b>actually</b> を少し強く。"},
  {who:"tak", en:"Wow, so many times! It's always fun, no matter how many times you go.",
   jp:"わぁ、そんなに!何回行っても、いつも楽しいよね。"},
- {who:"mei", en:"That's right.\nEven though I'm not a morning person, I can wake up <<easily>> for Disneyland!",
-  jp:"そのとおり。朝は苦手なのに、ディズニーのためなら簡単に早起きできるの!",
+ {who:"mei", en:"That's right.\nEven though I'm not a morning person, I can wake up <<early>> easily for Disneyland!",
+  jp:"そのとおり。朝は苦手なのに、ディズニーのためなら簡単に早起きできるの!",na:true,
   act:"<b>Even though ...</b> は眠そうな顔で、<b>for Disneyland!</b> で一気に目を輝かせて元気に。"},
- {who:"tak", en:"But it was pretty hot, wasn't it?",
-  jp:"でも、けっこう暑かったよね?"},
- {who:"mei", en:"Yes. Today's weather was killing us.\nIf this weather lasts, I'm <<concerned about>> global warming <<getting>> worse and worse.",
+ {who:"tak", en:"Anyway, it was pretty hot, wasn't it?",
+  jp:"それはそうと、けっこう暑かったよね?",na:true},
+ {who:"mei", en:"Yes. Today's weather was killing us.\nIf this weather lasts, I'm <<concerned about>> global warming <<will get>> worse and worse.",
   jp:"うん。今日の天気は殺人的だった。この天気が続くなら、地球温暖化がどんどんひどくなるのが心配。",
-  act:"前半は汗を拭くしぐさでうんざり顔。<b>If this weather lasts</b> からは真顔で心配そうに声を落とす。",
-  flag:"先生の修正は「worried that」→「concerned about」。後ろを getting に直したのは私の推測です(下の注意を参照)。"},
- {who:"tak", en:"That's right. So we should all do something to protect the environment.\nBy the way, are you doing anything to help the environment?",
-  jp:"そうだね。だからみんな環境を守るために何かすべきだよね。ところで、あなたは環境のために何かしてる?"},
+  act:"前半は汗を拭くしぐさでうんざり顔。<b>If this weather lasts</b> からは真顔で心配そうに声を落とす。",na:true},
+ {who:"tak", en:"That's right. So we should all do something to preserve the environment.\nBy the way, are you doing anything to protect the environment?",
+  jp:"そうだね。だからみんな環境を守るために何かすべきだよね。ところで、あなたは環境を守るために何かしてる?",na:true},
  {who:"mei", en:"Sure.\nFor example, when I go shopping, I bring plastic bottles and milk cartons to the recycling boxes.\nIf no one changes their mindset, nothing will change.\nSo, I think every small thing is so important.\nDon't you think so?",
   jp:"もちろん。たとえば買い物のとき、ペットボトルや牛乳パックをリサイクルボックスに持っていくよ。みんなの意識が変わらなければ、何も変わらない。だから、小さなことが全部大事だと思う。そう思わない?",
   act:"胸を張って <b>Sure.</b> 。<b>For example</b> でペットボトルを持つ身振り。<b>nothing will change</b> で首を横に振る。<b>Don't you think so?</b> は相手に身を乗り出して。"},
@@ -248,10 +257,15 @@ const TURNS = [
  {who:"mei", en:"Yes, I have.\nTo be honest, I really don't feel like going to work tomorrow.",
   jp:"うん、あるの。正直、明日は仕事に行く気が全然しない。",
   act:"<b>Yes, I have.</b> は苦笑い。<b>To be honest</b> でため息まじりに本音、肩を落とす。"},
- {who:"tak", en:"I hear you.\nYou are tired and sleepy, aren't you?\nLet's take a little nap!",
-  jp:"わかるよ。疲れて眠いんでしょ?ちょっと仮眠しよう!"},
+ {who:"tak", en:"I hear you.\nAren't you tired and sleepy?",
+  jp:"わかるよ。疲れて眠いんじゃない?",na:true},
+ {who:"mei", en:"Yes.",
+  jp:"うん。",
+  act:"眠そうに、小さくうなずいて。",na:true},
+ {who:"tak", en:"Take a little nap!",
+  jp:"ちょっと仮眠しなよ!",na:true},
  {who:"mei", en:"Thank you. I sure will.",
-  jp:"ありがとう。そうするね。",
+  jp:"ありがとう。そうするね。",af:15,
   act:"眠気で声を落として、あくびしながら。最後は目を閉じて終わる。"}
 ];
 TURNS.forEach((t,i)=>{t.id=i; t.plain=t.en.replace(/<<|>>/g,"");});
@@ -303,10 +317,11 @@ const turnAudio=new Audio();turnAudio.preservesPitch=true;
 function speak(text,who,onend){
   const tk=++speakToken;
   const idx=TURNS.findIndex(t=>t.plain===text);
-  if(idx>=0){
+  if(idx>=0&&!TURNS[idx].na){
+    const fileNo=TURNS[idx].af!==undefined?TURNS[idx].af:idx; /* af = 録音ファイルの番号(行の順番とずれる時に指定) */
     try{speechSynthesis.cancel();}catch(e){}
     turnAudio.pause();
-    turnAudio.src="audio/turn_"+String(idx).padStart(2,"0")+".mp3";
+    turnAudio.src="audio/turn_"+String(fileNo).padStart(2,"0")+".mp3";
     turnAudio.playbackRate=rate;
     const done=()=>{if(tk===speakToken)onend&&onend();};
     /* 音声ファイルが読めない時は、黙って次へ進まず、端末の読み上げ声に切り替える */
@@ -340,7 +355,9 @@ function stopSpeak(){speakToken++;if(typeof playAllRun!=="undefined")playAllRun+
 
 /* ============ 台本タブ ============ */
 function renderScript(){
-  $("#scriptList").innerHTML=TURNS.map(t=>`
+  const setting=`<div class="setting"><div class="who">設定(最初に説明)</div>`+
+    SETTING.map(x=>`<div class="en">${esc(x.en)}</div><div class="jp">${esc(x.jp)}</div>`).join("")+`</div>`;
+  $("#scriptList").innerHTML=setting+TURNS.map(t=>`
     <div class="turn ${t.who}" data-id="${t.id}">
       <div class="who">${t.who==="mei"?"Mei(あなた)":"Takako"}</div>
       <div class="en">${renderFix(t.en)}</div>
@@ -357,7 +374,7 @@ function playTurn(t,next){
   speak(t.plain,t.who,()=>{el&&el.classList.remove("playing");next&&next();});
 }
 let scriptLoop=false,playAllRun=0;
-const DUR=[5.88,2.69,6.91,6.58,3.05,8.14,9.86,15.89,12.26,4.22,4.85,1.87,3.84,5.09,7.27,2.26];
+const DUR=[5.88,2.69,6.91,6.58,3.05,8.14,9.86,15.89,12.26,4.22,4.85,1.87,3.84,5.09,7.27,1.2,3.0,2.26];
 const meiSlow=1; /* 間の長さ(ゆっくり度)は1倍で固定 */
 $("#readMode").value=store.get("readMode","all");
 if(!$("#readMode").value)$("#readMode").value="all";
