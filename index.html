@@ -220,7 +220,7 @@ const SETTING = [
  {en:"We are mother and daughter.", jp:"私たちは母と娘です。"},
  {en:"We are on our way home from Disneyland.", jp:"私たちはディズニーランドからの帰り道です。"}
 ];
-/* na:true = 英文を直したので、録音ファイルが古い行(新しい録音を作るまで端末の声で読む) */
+/* 英文を直した行は NEW_AUDIO に番号を足し、audio/new_番号.mp3 を作る(古い録音のままにしない) */
 const TURNS = [
  {who:"tak", en:"We had fun, didn't we? How many times have you been to Disneyland?",
   jp:"楽しかったね。ディズニーランドは何回行ったことある?"},
@@ -230,15 +230,15 @@ const TURNS = [
  {who:"tak", en:"Wow, so many times! It's always fun, no matter how many times you go.",
   jp:"わぁ、そんなに!何回行っても、いつも楽しいよね。"},
  {who:"mei", en:"That's right.\nEven though I'm not a morning person, I can wake up <<early>> easily for Disneyland!",
-  jp:"そのとおり。朝は苦手なのに、ディズニーのためなら簡単に早起きできるの!",na:true,
+  jp:"そのとおり。朝は苦手なのに、ディズニーのためなら簡単に早起きできるの!",
   act:"<b>Even though ...</b> は眠そうな顔で、<b>for Disneyland!</b> で一気に目を輝かせて元気に。"},
  {who:"tak", en:"Anyway, it was pretty hot, wasn't it?",
-  jp:"それはそうと、けっこう暑かったよね?",na:true},
+  jp:"それはそうと、けっこう暑かったよね?"},
  {who:"mei", en:"Yes. Today's weather was killing us.\nIf this weather lasts, I'm <<concerned about>> global warming <<will get>> worse and worse.",
   jp:"うん。今日の天気は殺人的だった。この天気が続くなら、地球温暖化がどんどんひどくなるのが心配。",
-  act:"前半は汗を拭くしぐさでうんざり顔。<b>If this weather lasts</b> からは真顔で心配そうに声を落とす。",na:true},
+  act:"前半は汗を拭くしぐさでうんざり顔。<b>If this weather lasts</b> からは真顔で心配そうに声を落とす。"},
  {who:"tak", en:"That's right. So we should all do something to preserve the environment.\nBy the way, are you doing anything to protect the environment?",
-  jp:"そうだね。だからみんな環境を守るために何かすべきだよね。ところで、あなたは環境を守るために何かしてる?",na:true},
+  jp:"そうだね。だからみんな環境を守るために何かすべきだよね。ところで、あなたは環境を守るために何かしてる?"},
  {who:"mei", en:"Sure.\nFor example, when I go shopping, I bring plastic bottles and milk cartons to the recycling boxes.\nIf no one changes their mindset, nothing will change.\nSo, I think every small thing is so important.\nDon't you think so?",
   jp:"もちろん。たとえば買い物のとき、ペットボトルや牛乳パックをリサイクルボックスに持っていくよ。みんなの意識が変わらなければ、何も変わらない。だから、小さなことが全部大事だと思う。そう思わない?",
   act:"胸を張って <b>Sure.</b> 。<b>For example</b> でペットボトルを持つ身振り。<b>nothing will change</b> で首を横に振る。<b>Don't you think so?</b> は相手に身を乗り出して。"},
@@ -258,12 +258,12 @@ const TURNS = [
   jp:"うん、あるの。正直、明日は仕事に行く気が全然しない。",
   act:"<b>Yes, I have.</b> は苦笑い。<b>To be honest</b> でため息まじりに本音、肩を落とす。"},
  {who:"tak", en:"I hear you.\nAren't you tired and sleepy?",
-  jp:"わかるよ。疲れて眠いんじゃない?",na:true},
+  jp:"わかるよ。疲れて眠いんじゃない?"},
  {who:"mei", en:"Yes.",
   jp:"うん。",
-  act:"眠そうに、小さくうなずいて。",na:true},
+  act:"眠そうに、小さくうなずいて。"},
  {who:"tak", en:"Take a little nap!",
-  jp:"ちょっと仮眠しなよ!",na:true},
+  jp:"ちょっと仮眠しなよ!"},
  {who:"mei", en:"Thank you. I sure will.",
   jp:"ありがとう。そうするね。",af:15,
   act:"眠気で声を落として、あくびしながら。最後は目を閉じて終わる。"}
@@ -312,6 +312,8 @@ let rate=+store.get("rate2",1);
 if(![0.75,1,1.25].includes(rate))rate=1;
 $("#rate").value=String(rate);
 $("#rate").onchange=e=>{rate=+e.target.value;store.set("rate2",rate);};
+/* 英文を直した行の新しい録音(audio/new_番号.mp3)。端末の読み上げ声に頼らず、録音で読む */
+const NEW_AUDIO=[3,4,5,6,14,15,16];
 let speakToken=0;
 const turnAudio=new Audio();turnAudio.preservesPitch=true;
 function speak(text,who,onend){
@@ -321,7 +323,7 @@ function speak(text,who,onend){
     const fileNo=TURNS[idx].af!==undefined?TURNS[idx].af:idx; /* af = 録音ファイルの番号(行の順番とずれる時に指定) */
     try{speechSynthesis.cancel();}catch(e){}
     turnAudio.pause();
-    turnAudio.src="audio/turn_"+String(fileNo).padStart(2,"0")+".mp3";
+    turnAudio.src=(NEW_AUDIO.includes(idx)?"audio/new_":"audio/turn_")+String(fileNo).padStart(2,"0")+".mp3";
     turnAudio.playbackRate=rate;
     const done=()=>{if(tk===speakToken)onend&&onend();};
     /* 音声ファイルが読めない時は、黙って次へ進まず、端末の読み上げ声に切り替える */
