@@ -385,7 +385,7 @@ function waitMine(t,next){
   document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
   const el=document.querySelector(`#scriptList .turn[data-id="${t.id}"]`);
   if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"});}
-  const ms=Math.round((DUR[t.id]*1.5+3.0+(EXTRA[t.id]||0))*1000); /* 発音まで気をつけて練習できるよう、全体に長め(1.5倍+3秒) */
+  const ms=Math.round((DUR[t.id]/meiSlow+1.0+(EXTRA[t.id]||0))*1000);
   setTimeout(()=>{el&&el.classList.remove("playing");next&&next();},ms);
 }
 $("#playAll").onclick=()=>{
