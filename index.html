@@ -375,6 +375,7 @@ function playTurn(t,next){
 }
 let scriptLoop=false,playAllRun=0;
 const DUR=[5.88,2.69,6.91,6.58,3.05,8.14,9.86,15.89,12.26,4.22,4.85,1.87,3.84,5.09,7.27,1.2,3.0,2.26];
+const EXTRA={3:7,5:8,7:12}; /* 長くて言い切れない行は、待つ時間を秒数ぶん足す */
 const meiSlow=1; /* 間の長さ(ゆっくり度)は1倍で固定 */
 $("#readMode").value=store.get("readMode","all");
 if(!$("#readMode").value)$("#readMode").value="all";
@@ -384,7 +385,7 @@ function waitMine(t,next){
   document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
   const el=document.querySelector(`#scriptList .turn[data-id="${t.id}"]`);
   if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"});}
-  const ms=Math.round((DUR[t.id]/meiSlow+1.0)*1000);
+  const ms=Math.round((DUR[t.id]/meiSlow+1.0+(EXTRA[t.id]||0))*1000);
   setTimeout(()=>{el&&el.classList.remove("playing");next&&next();},ms);
 }
 $("#playAll").onclick=()=>{
