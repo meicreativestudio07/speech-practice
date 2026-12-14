@@ -341,13 +341,13 @@ function speakTTS(text,who,tk,onend){
     alert("音が出せませんでした。ページを開き直すか、別のブラウザで試してください。");
     return;
   }
-  speechSynthesis.cancel();
+  speechSynthesis.cancel();try{speechSynthesis.resume();}catch(e){}
   const u=new SpeechSynthesisUtterance(text.replace(/\n/g," "));
   u.lang="en-US";u.rate=rate;
   const v=pickVoice(who);if(v)u.voice=v;
   u.onend=()=>{if(tk===speakToken)onend&&onend();};
   u.onerror=()=>{if(tk===speakToken)onend&&onend();};
-  speechSynthesis.speak(u);
+  setTimeout(()=>{if(tk===speakToken)speechSynthesis.speak(u);},60);
 }
 function stopSpeak(){speakToken++;if(typeof playAllRun!=="undefined")playAllRun++;turnAudio.pause();if("speechSynthesis" in window)speechSynthesis.cancel();
   document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
@@ -371,7 +371,13 @@ function playTurn(t,next){
   document.querySelectorAll(".turn.playing").forEach(e=>e.classList.remove("playing"));
   const el=document.querySelector(`#scriptList .turn[data-id="${t.id}"]`);
   if(el){el.classList.add("playing");el.scrollIntoView({block:"center",behavior:"smooth"});}
-  speak(t.plain,t.who,()=>{el&&el.classList.remove("playing");next&&next();});
+  /* 声が止まったまま終わりの合図が来ない時(端末の読み上げ声や、長い待ちのあとの再生ブロック)でも、
+     通し再生が途中で止まらないよう、見張りの時計を付ける。時間は文の長さから見積もる */
+  let fin=false,wd=null;
+  const finish=()=>{if(fin)return;fin=true;clearTimeout(wd);el&&el.classList.remove("playing");next&&next();};
+  const est=(t.plain.split(/\s+/).length*0.6+6)/rate;
+  wd=setTimeout(finish,est*1000);
+  speak(t.plain,t.who,finish);
 }
 let scriptLoop=false,playAllRun=0;
 const DUR=[5.88,2.69,6.91,6.58,3.05,8.14,9.86,15.89,12.26,4.22,4.85,1.87,3.84,5.09,7.27,1.2,3.0,2.26];
@@ -388,21 +394,32 @@ function waitMine(t,next){
   const ms=Math.round((DUR[t.id]/meiSlow+1.0+(EXTRA[t.id]||0))*1000);
   setTimeout(()=>{el&&el.classList.remove("playing");next&&next();},ms);
 }
+/* 通し再生中は画面を消さない(スマホは画面が消えると、待ち時間のタイマーが止まって再生が途切れるため) */
+let wakeLock=null;
+async function keepAwake(on){
+  try{
+    if(on){if("wakeLock" in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.onrelease=()=>{wakeLock=null;};}}
+    else if(wakeLock){await wakeLock.release();wakeLock=null;}
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&playAllRun>0&&runningAll)keepAwake(true);});
+let runningAll=false;
 $("#playAll").onclick=()=>{
   stopSpeak();
+  runningAll=true;keepAwake(true);
   const run=++playAllRun;
   const mode=$("#readMode").value;
   const silent=mode==="tak"?"mei":mode==="mei"?"tak":null; /* 間をあける側 */
   let i=0;const step=()=>{
     if(run!==playAllRun)return;
-    if(i>=TURNS.length){ if(scriptLoop){i=0;setTimeout(step,1200);} return; }
+    if(i>=TURNS.length){ if(scriptLoop){i=0;setTimeout(step,1200);} else {runningAll=false;keepAwake(false);} return; }
     const t=TURNS[i++];
     const go=()=>setTimeout(step,350);
     if(silent&&t.who===silent) waitMine(t,()=>{if(run===playAllRun)go();});
     else playTurn(t,go);};
   step();
 };
-$("#stopAll").onclick=()=>{playAllRun++;stopSpeak();};
+$("#stopAll").onclick=()=>{playAllRun++;stopSpeak();runningAll=false;keepAwake(false);};
 $("#scriptLoop").onclick=()=>{
   scriptLoop=!scriptLoop;
   const b=$("#scriptLoop");
